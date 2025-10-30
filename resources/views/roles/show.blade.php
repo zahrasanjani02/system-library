@@ -9,7 +9,7 @@
             </h2>
 
             {{-- Tombol Edit hanya muncul jika user punya permission --}}
-            @if(auth()->user()->hasPermission('manage_roles'))
+            @if(auth()->user()->hasPermission('system.manage.roles'))
                 <a href="{{ route('user-roles.edit', $user_role) }}"
                    class="bg-blue-500 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded">
                     Edit Role

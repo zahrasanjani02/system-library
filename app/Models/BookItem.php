@@ -10,11 +10,23 @@ use Illuminate\Database\Eloquent\Relations\HasMany; // Tambahkan HasMany untuk L
 class BookItem extends Model
 {
     use HasFactory;
+    protected $table = 'book_items';
 
     protected $fillable = [
         'book_id',
-        'code',
-        'status', // Asumsi: 'available', 'loaned', 'lost', etc.
+        'barcode',
+        'call_number',
+        'acquisition_date',
+        'condition',
+        'status',
+        'last_maintenance',
+        'maintenance_cost'
+    ];
+
+    protected $casts = [
+        'acquisition_date' => 'date',
+        'last_maintenance' => 'date',
+        'maintenance_cost' => 'decimal:2'
     ];
 
     /**
@@ -22,7 +34,7 @@ class BookItem extends Model
      */
     public function book(): BelongsTo
     {
-        return $this->belongsTo(Book::class);
+        return $this->belongsTo(Book::class, 'book_id');
     }
 
     /**
@@ -30,9 +42,29 @@ class BookItem extends Model
      * Note: Jika Loan hanya mencatat peminjaman saat ini, ini mungkin HasOne/MorphOne
      * Untuk riwayat, kita asumsikan HasMany.
      */
-    public function loans(): HasMany
+    public function loans()
     {
-        // Asumsi Model Loan ada
-        return $this->hasMany(Loan::class);
+        return $this->hasMany(BookLoan::class, 'book_item_id');
+    }
+
+    public function reservations()
+    {
+        return $this->hasMany(Reservation::class, 'book_item_id');
+    }
+
+    // Scopes
+    public function scopeAvailable($query)
+    {
+        return $query->where('status', 'AVAILABLE');
+    }
+
+    public function scopeBorrowed($query)
+    {
+        return $query->where('status', 'BORROWED');
+    }
+
+    public function scopeDamaged($query)
+    {
+        return $query->where('status', 'DAMAGED');
     }
 }

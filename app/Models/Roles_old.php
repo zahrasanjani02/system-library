@@ -5,13 +5,16 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Spatie\Permission\Traits\HasRoles;
 
-class Role extends Model
+class Roles_old extends Model
 {
+    use HasRoles;
     protected $fillable = [
         'name',
         'display_name',
         'description',
+        'guard_name',
         'is_active',
     ];
 

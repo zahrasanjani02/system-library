@@ -10,7 +10,7 @@
                         {{ __("Daftar Role User") }}
                     </h2>
 
-                    @if (auth()->user()->hasPermission('manage_roles'))
+                    @if (auth()->user()->hasPermission('system.manage.roles'))
                         <a href="{{ route('user-roles.create') }}"
                            class="bg-blue-600 hover:bg-blue-700 text-white font-semibold py-2 px-4 rounded shadow-sm">
                             + Add New Role
@@ -102,7 +102,7 @@
                 @else
                     <div class="text-center py-8 text-gray-500">
                         <p>No roles found.</p>
-                        @if (auth()->user()->hasPermission('manage_roles'))
+                        @if (auth()->user()->hasPermission('system.manage.roles'))
                             <a href="{{ route('user-roles.create') }}" class="text-blue-500 hover:text-blue-700 font-medium">
                                 Create your first role
                             </a>

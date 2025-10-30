@@ -4,6 +4,7 @@ namespace Database\Seeders;
 
 use Illuminate\Database\Seeder;
 
+
 class DatabaseSeeder extends Seeder
 {
     /**
@@ -13,7 +14,7 @@ class DatabaseSeeder extends Seeder
     {
         // Panggilan ke seeder RBAC (WAJIB berurutan)
         $this->call([
-            RoleSeeder::class,           // 1. Membuat semua Role (SUPER_ADMIN, CIRCULATION_STAFF, dll.)
+            RoleSeeder::class,           // 1. Membuat semua Role 
             PermissionSeeder::class,     // 2. Membuat semua Permission (book.create.books, fine.waive.fines, dll.)
             RolePermissionSeeder::class, // 3. Melakukan Mapping Role <-> Permission
             LibraryUserSeeder::class,    // 4. Membuat User Admin/Staff/Member dan meng-assign Role
@@ -22,7 +23,7 @@ class DatabaseSeeder extends Seeder
             AuthorSeeder::class,
             BookSeeder::class,
             BookItemSeeder::class,
-            
+
             // NOTE: Jika Anda memiliki seeder untuk data ERD lain (Books, Categories, dll.), 
             // tambahkan di bawah LibraryUserSeeder::class.
         ]);

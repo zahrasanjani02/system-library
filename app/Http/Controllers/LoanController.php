@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Loan;
+use App\Services\PaymentService;
 use Illuminate\Http\Request;
 
 class LoanController extends Controller
@@ -13,14 +14,26 @@ class LoanController extends Controller
      */
     public function index()
     {
-        // User yang mencapai sini dijamin memiliki permission 'circulation.read.loans'
-        // Jika Anda ingin Member melihat pinjamannya sendiri di sini, Anda perlu
-        // memfilter query berdasarkan ID user (tetapi untuk saat ini, kita ikuti
-        // logika Route Global Read).
-        $loans = Loan::with('member', 'bookItem')->paginate(20);
+        // tampilkan semua loans dengan status denda
+        $loans = Loan::with(['member', 'book', 'fines'])->paginate(20);
+        return view('loans.index', compact('loans'));
+    }
+    //tambah tombol loan di LoanController
+    public function payFine($id, PaymentService $paymentService)
+    {
+        $loan = Loan::with('fines')->findOrFail($id);
+        $fine = $loan->fines()->where('paid', false)->latest()->first();
 
-        // NOTE: Anda perlu membuat View loans/index.blade.php
-        return view('loans.index', compact('loans')); 
+        if (!$fine) {
+            return back()->with('error', 'No unpaid fines found.');
+        }
+
+        try {
+            $paymentUrl = $paymentService->createPayment($fine);
+            return redirect()->away($paymentUrl);
+        } catch (\Exception $e) {
+            return back()->with('error', 'Failed to process payment: ' . $e->getMessage());
+        }
     }
 
     /**
@@ -29,16 +42,11 @@ class LoanController extends Controller
      */
     public function show(Loan $loan)
     {
-        // Policy Check:
-        // Panggil LoanPolicy::view(). Jika User adalah Staff, Policy akan mengizinkan. 
-        // Jika User adalah Member, Policy akan membandingkan ID User dengan Loan::member_id.
-        $this->authorize('view', $loan); 
-
-        // Jika lolos otorisasi, tampilkan data pinjaman
-        // NOTE: Anda perlu membuat View loans/show.blade.php
+        $this->authorize('view', $loan);
+        $loan->load(['member', 'book', 'fines']);
         return view('loans.show', compact('loan'));
     }
-    
+
     /**
      * Menampilkan form untuk membuat pinjaman baru (Checkout).
      * Route ini dilindungi oleh Middleware 'permission:circulation.create.loans'.
@@ -49,6 +57,17 @@ class LoanController extends Controller
         // NOTE: Anda perlu membuat View circulation/checkout.blade.php
         return view('circulation.checkout');
     }
+    public function paymentStatus(Request $request)
+    {
+        $status = $request->query('status'); // success, pending, failed
+        $fineId = $request->query('fine_id');
+        $fine = \App\Models\Fine::find($fineId);
+
+        return view('loans.payment_status', [
+            'fine' => $fine,
+        ])->with('payment_status', $status);
+    }
+
 
     // Anda bisa tambahkan metode store, update, destroy di sini, 
     // masing-masing dengan Policy atau Middleware check yang sesuai.

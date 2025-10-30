@@ -1,73 +1,74 @@
 <?php
-
 namespace Database\Seeders;
 
-use Illuminate\Database\Seeder;
 use App\Models\Book;
+use App\Models\Category;
+use Illuminate\Database\Seeder;
 
 class BookSeeder extends Seeder
 {
     public function run(): void
     {
+        // Buat categories
+        $categories = [
+            ['name' => 'Fiksi', 'description' => 'Novel dan cerita fiksi'],
+            ['name' => 'Non-Fiksi', 'description' => 'Buku pengetahuan umum'],
+            ['name' => 'Teknologi', 'description' => 'Buku tentang teknologi dan pemrograman'],
+            ['name' => 'Sejarah', 'description' => 'Buku sejarah dan biografi'],
+        ];
+
+        foreach ($categories as $category) {
+            Category::firstOrCreate(
+                ['name' => $category['name']],
+                $category
+            );
+        }
+
+        // Buat buku sample
         $books = [
             [
-                'title' => 'Bumi',
-                'isbn' => '1234567890',
-                'publication_year' => 2012,
-                'publisher_id' => 1,
-                'category_id' => 1,
-                'description' => 'Novel fantasi karya Tere Liye'
+                'title' => 'Algoritma Pemrograman',
+                'author' => 'Abdul Kadir',
+                'publisher' => 'Penerbit Informatika',
+                'publication_year' => 2021,
+                'category_id' => 3,
+                'description' => 'Buku dasar tentang algoritma dan pemrograman untuk pemula',
+                'total_copies' => 5,
+                'available_copies' => 3,
+                'language' => 'Indonesia',
+                'pages' => 450,
+                'status' => 'ACTIVE'
+            ],
+            [
+                'title' => 'Filosofi Timur',
+                'author' => 'Soemanto',
+                'publisher' => 'Sinar Harapan',
+                'publication_year' => 2020,
+                'category_id' => 4,
+                'description' => 'Pengenalan filosofi timur dan budaya Asia',
+                'total_copies' => 3,
+                'available_copies' => 2,
+                'language' => 'Indonesia',
+                'pages' => 320,
+                'status' => 'ACTIVE'
             ],
             [
                 'title' => 'Laskar Pelangi',
-                'isbn' => '0987654321',
+                'author' => 'Andrea Hirata',
+                'publisher' => 'Bentang',
                 'publication_year' => 2005,
-                'publisher_id' => 2,
                 'category_id' => 1,
-                'description' => 'Novel inspiratif karya Andrea Hirata'
-            ],
-            [
-                'title' => 'Pemrograman PHP',
-                'isbn' => '1112223334',
-                'publication_year' => 2020,
-                'publisher_id' => 3,
-                'category_id' => 3,
-                'description' => 'Buku panduan PHP untuk pemula'
-            ],
-            [
-                'title' => 'Detektif Conan Vol.1',
-                'isbn' => '5556667778',
-                'publication_year' => 1994,
-                'publisher_id' => 1,
-                'category_id' => 2,
-                'description' => 'Komik misteri detektif'
-            ],
-            [
-                'title' => 'Algoritma dan Struktur Data',
-                'isbn' => '9998887776',
-                'publication_year' => 2018,
-                'publisher_id' => 2,
-                'category_id' => 3,
-                'description' => 'Buku referensi ilmu komputer'
+                'description' => 'Novel inspiratif tentang anak-anak di Belitung',
+                'total_copies' => 8,
+                'available_copies' => 5,
+                'language' => 'Indonesia',
+                'pages' => 534,
+                'status' => 'ACTIVE'
             ],
         ];
 
-        foreach ($books as $index => $data) {
-            $book = Book::updateOrCreate(
-                ['isbn' => $data['isbn']],
-                [
-                    'title' => $data['title'],
-                    'publication_year' => $data['publication_year'],
-                    'publisher_id' => $data['publisher_id'],
-                    'category_id' => $data['category_id'],
-                    'description' => $data['description']
-                ]
-            );
-
-            // Attach random authors (1-2 author)
-            $author_ids = [1,2,3];
-            shuffle($author_ids);
-            $book->authors()->sync(array_slice($author_ids, 0, rand(1,2)));
+        foreach ($books as $book) {
+            Book::create($book);
         }
     }
 }

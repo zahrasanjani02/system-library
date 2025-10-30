@@ -20,12 +20,26 @@ class Book extends Model
      * @var array<int, string>
      */
     protected $fillable = [
-        'title',
         'isbn',
+        'title',
+        'author',
+        'publisher',
         'publication_year',
-        'publisher_id',
         'category_id',
         'description',
+        'total_copies',
+        'available_copies',
+        'cover_image',
+        'language',
+        'pages',
+        'edition',
+        'price',
+        'status'
+    ];
+
+    protected $casts = [
+        'publication_year' => 'integer', // YEAR ke int
+        'price' => 'decimal:2',
     ];
 
     /*
@@ -77,6 +91,16 @@ class Book extends Model
         return $this->hasMany(BookItem::class);
     }
 
+    // Relasi ke Reservation
+    public function reservations()
+    {
+        return $this->hasMany(Reservation::class);
+    }
+
+    public function bookItems()
+    {
+        return $this->hasMany(BookItem::class);
+    }
     /*
     |--------------------------------------------------------------------------
     | ACCESSOR
@@ -92,19 +116,20 @@ class Book extends Model
             get: function () {
                 // Total item yang tersedia adalah jumlah BookItem dikurangi yang sedang dipinjam.
                 // Asumsi: Relasi 'loan' ada di BookItem dan return_date null = sedang dipinjam.
-                
+    
                 // Jika Model Loan belum dibuat/tidak memiliki kolom return_date, 
                 // Anda mungkin perlu menyesuaikan logika di BookItem.php atau menggunakan status.
-                
+    
                 // Berdasarkan Model BookItem yang Anda berikan (hanya memiliki 'status'):
                 // Kita akan berasumsi bahwa 'status' di BookItem dapat digunakan untuk menentukan ketersediaan.
-                
+    
                 // JIKA BookItem memiliki kolom 'status' (e.g., 'available', 'loaned'):
                 return $this->items()->where('status', 'available')->count();
-                
+
                 // CATATAN PENTING: Jika Anda menggunakan tabel Loan untuk mencatat peminjaman,
                 // Anda HARUS mengubah logika di atas untuk menghitung item yang tidak terkait dengan Loan aktif.
                 // Contoh: return $this->items()->whereDoesntHave('loans', fn($q) => $q->whereNull('return_date'))->count();
+                //     return $this->items()->whereDoesntHave('loans', fn($q) => $q->whereNull('return_date'))->count();
             }
         );
     }
